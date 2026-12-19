@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Jason 的博客</title>
+<link>https://lanyu1030.github.io/</link>
+<description>广州初二学生的 AI 折腾记录：做过什么、踩过什么坑、在想什么。</description>
+<language>zh-CN</language>
+<lastBuildDate>Sat, 12 Dec 2026 00:00:00 +0800</lastBuildDate>
+<atom:link href="https://lanyu1030.github.io/feed.xml" rel="self" type="application/rss+xml" />
+<item>
+<title>我让 AI 给我搭了这个博客</title>
+<link>https://lanyu1030.github.io/#/article/built-with-ai</link>
+<guid isPermaLink="false">built-with-ai</guid>
+<pubDate>Sat, 12 Dec 2026 00:00:00 +0800</pubDate>
+<description>这个博客不是我一行一行敲出来的：我说清楚想要什么，AI 写代码，我验收。最难的是把「想要什么」说清楚。</description>
+</item>
+<item>
+<title>我的 AI 工具箱（2026 期末版）</title>
+<link>https://lanyu1030.github.io/#/article/my-ai-toolbox</link>
+<guid isPermaLink="false">my-ai-toolbox</guid>
+<pubDate>Sat, 28 Nov 2026 00:00:00 +0800</pubDate>
+<description>初二的课余时间不多，工具要少而顺手。这是我期末这周的常驻阵容，和使用约定。</description>
+</item>
+<item>
+<title>写提示词的五个笨办法</title>
+<link>https://lanyu1030.github.io/#/article/prompt-tips</link>
+<guid isPermaLink="false">prompt-tips</guid>
+<pubDate>Thu, 05 Nov 2026 00:00:00 +0800</pubDate>
+<description>提示词不是咒语，是需求单。五个笨办法加一个真实模板，全是我踩坑踩出来的。</description>
+</item>
+<item>
+<title>用 AI 复习期中考，靠谱吗？</title>
+<link>https://lanyu1030.github.io/#/article/ai-for-midterm</link>
+<guid isPermaLink="false">ai-for-midterm</guid>
+<pubDate>Sun, 18 Oct 2026 00:00:00 +0800</pubDate>
+<description>当老师，靠谱；当答案，不靠谱。期中考前一周的 AI 复习实测。</description>
+</item>
+<item>
+<title>搞 AI 的第一年</title>
+<link>https://lanyu1030.github.io/#/article/first-year-with-ai</link>
+<guid isPermaLink="false">first-year-with-ai</guid>
+<pubDate>Sat, 26 Sep 2026 00:00:00 +0800</pubDate>
+<description>一年过去，变化最大的不是 AI，是我把话说清楚的能力。</description>
+</item>
+</channel>
+</rss>

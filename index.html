@@ -1,0 +1,1667 @@
+<!doctype html>
+<html lang="zh-CN" data-motion="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Jason 的个人博客——广州初二学生，课余搞 AI。折腾记录、踩坑笔记与提示词。">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F3F1EB">
+<meta property="og:title" content="Jason 的博客">
+<meta property="og:description" content="初二学生的 AI 折腾记录。">
+<title>Jason 的博客</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23314A3A'/%3E%3Ctext x='32' y='44' font-size='32' font-weight='600' text-anchor='middle' fill='%23F8F7F2' font-family='Georgia,serif'%3EJ%3C/text%3E%3C/svg%3E">
+<script>
+/* 首帧前同步动效偏好，避免闪烁 */
+try{
+  var m = localStorage.getItem('cy-motion');
+  document.documentElement.dataset.motion =
+    (m ? m === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'off' : 'on';
+}catch(e){ document.documentElement.dataset.motion = 'on'; }
+</script>
+<style>
+/* ============================================================
+   1. 设计令牌 —— 暖纸、墨黑与唯一的深苔绿强调色
+   ============================================================ */
+:root{
+  color-scheme:light;
+  --bg:#F3F1EB;
+  --surface:#FAF9F5;
+  --text:#1D211C;
+  --text-2:#696C64;
+  --border:#DCDDD4;
+  --primary:#314A3A;
+  --primary-text:#F8F7F2;
+  --accent-soft:rgba(49,74,58,.08);
+  --err:#9F3B2D;
+
+  /* 液态玻璃：参数唯一出处（只用于导航/卡片/按钮/浮层） */
+  --glass-bg:rgba(250,249,245,.66);
+  --glass-bg-strong:rgba(243,241,235,.85);
+  --glass-line:rgba(29,33,28,.08);
+  --glass-edge:rgba(255,255,255,.8);
+  --glass-blur:14px;
+  --glass-shadow:0 1px 2px rgba(29,33,28,.03),0 12px 32px rgba(29,33,28,.05);
+  --sheen:rgba(255,255,255,.48);
+
+  /* 代码块 */
+  --code-bg:#242B25;
+  --code-ink:#E8E9E2;
+
+  /* 间距（固定档位） */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px;
+  --s5:24px; --s6:32px; --s7:48px; --s8:64px;
+
+  /* 圆角（固定档位） */
+  --r1:6px; --r2:10px; --r3:14px;
+
+  /* 字体：标题用人文衬线，正文用黑体，编号用等宽 */
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
+    "Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB",
+    "Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  --font-serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,
+    "Songti SC",STSong,serif;
+  --font-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,
+    "Liberation Mono",monospace;
+  --fs-xs:12px; --fs-sm:13px; --fs-15:15px; --fs-base:16px;
+  --fs-md:18px; --fs-lg:22px; --fs-xl:28px;
+  --fs-display:clamp(36px,6vw,56px);
+  --lh-body:1.7; --lh-tight:1.3;
+
+  /* 动效 */
+  --spring-ease:cubic-bezier(.34,1.56,.64,1);
+  --dur-fast:140ms; --dur-med:240ms;
+
+  /* 版面 */
+  --shell:840px; --gutter:24px; --measure:68ch;
+}
+
+/* ============================================================
+   2. 基础 —— 坐标纸底纹
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html[data-motion="off"]{scroll-behavior:auto}
+body{
+  margin:0;background:transparent;color:var(--text);
+  font-family:var(--font-sans);font-size:var(--fs-base);
+  line-height:var(--lh-body);
+  background-image:
+    linear-gradient(rgba(29,33,28,.022) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(29,33,28,.022) 1px,transparent 1px);
+  background-size:64px 64px;
+  background-position:center top;
+}
+::selection{background:rgba(49,74,58,.16)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+h1[tabindex="-1"]:focus,main:focus{outline:none}
+img,svg{max-width:100%}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{
+  position:absolute;left:var(--s4);top:-56px;z-index:60;
+  background:var(--primary);color:var(--primary-text);
+  padding:10px var(--s4);border-radius:var(--r1);
+  text-decoration:none;font-size:var(--fs-sm);transition:top .2s ease;
+}
+.skip:focus{top:var(--s3)}
+.wrap{width:100%;max-width:calc(var(--shell) + 2*var(--gutter));margin:0 auto;padding-inline:var(--gutter)}
+main{min-height:62vh}
+
+/* ============================================================
+   3. 液态玻璃公共层（只用于导航/卡片/按钮/浮层）
+   ============================================================ */
+[data-glass]{position:relative}
+[data-glass]::after{ /* 动态反光：跟随指针的高光 */
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  pointer-events:none;z-index:0;opacity:0;
+  background:radial-gradient(220px circle at var(--mx,50%) var(--my,-40%),
+    var(--sheen),transparent 64%);
+  transition:opacity var(--dur-med) ease;
+}
+[data-glass]>*{position:relative;z-index:1}
+@media (hover:hover){
+  [data-glass]:hover::after{opacity:1}
+}
+
+/* ============================================================
+   4. 顶部导航（玻璃 + 方点 + 底线指示器）
+   ============================================================ */
+.site-header{
+  position:sticky;top:0;z-index:40;
+  background:var(--glass-bg-strong);
+  backdrop-filter:blur(var(--glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.4);
+  border-bottom:1px solid var(--border);
+}
+.header-wrap{display:flex;align-items:center;gap:var(--s5);height:64px}
+.site-name{
+  display:inline-flex;align-items:center;min-height:44px;padding-right:var(--s2);
+  font-size:var(--fs-base);font-weight:600;letter-spacing:.04em;
+  color:var(--text);text-decoration:none;white-space:nowrap;
+}
+.site-name .dot{
+  display:inline-block;width:7px;height:7px;border-radius:1px;
+  background:var(--primary);margin-left:var(--s2);
+  transition:transform var(--dur-med) var(--spring-ease);
+}
+.site-name:hover .dot{transform:rotate(45deg) scale(1.15)}
+.main-nav{margin-left:auto;position:relative}
+.main-nav ul{display:flex;gap:var(--s1);margin:0;padding:0;list-style:none}
+.nav-link{
+  position:relative;z-index:1;display:inline-flex;align-items:center;
+  min-height:44px;padding:0 var(--s3);
+  font-size:var(--fs-sm);color:var(--text-2);text-decoration:none;
+  transition:color var(--dur-fast) ease;
+}
+.nav-link:hover{color:var(--text)}
+.nav-link[aria-current="page"]{color:var(--text);font-weight:600}
+.nav-indicator{
+  position:absolute;bottom:11px;left:0;width:0;height:2px;z-index:0;
+  background:var(--primary);border-radius:1px;
+}
+/* 主题切换（减少动画）：药丸开关 */
+.motion-toggle{
+  display:flex;align-items:center;gap:var(--s2);
+  font-size:var(--fs-sm);color:var(--text-2);
+  min-height:44px;padding:0 var(--s1);border-radius:var(--r1);cursor:pointer;
+}
+.motion-toggle:hover{color:var(--text)}
+.motion-toggle .switch{
+  width:32px;height:18px;border-radius:9px;position:relative;flex:none;
+  border:1px solid var(--border);background:#E7E6DF;
+  transition:background var(--dur-med) ease,border-color var(--dur-med) ease;
+}
+.motion-toggle .switch::before{
+  content:"";position:absolute;top:2px;left:2px;
+  width:12px;height:12px;border-radius:50%;background:var(--text-2);
+  transition:transform var(--dur-med) var(--spring-ease),background var(--dur-med) ease;
+}
+html[data-motion="off"] .motion-toggle .switch{background:var(--primary);border-color:var(--primary)}
+html[data-motion="off"] .motion-toggle .switch::before{background:var(--primary-text);transform:translateX(14px)}
+.menu-btn{
+  display:none;width:44px;height:44px;flex:none;
+  align-items:center;justify-content:center;border-radius:var(--r1);cursor:pointer;
+  color:var(--text);
+}
+.mobile-menu{
+  position:absolute;top:100%;left:0;right:0;z-index:50;
+  padding:var(--s2) var(--gutter) var(--s4);
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 16px 40px rgba(29,33,28,.12);
+  transform-origin:top center;
+}
+.mobile-menu:not([hidden]){animation:menuIn .22s var(--spring-ease)}
+@keyframes menuIn{from{transform:scaleY(.94);opacity:0}}
+.mobile-menu ul{margin:0;padding:0;list-style:none}
+.mobile-menu .nav-link{
+  display:flex;align-items:center;min-height:48px;
+  font-size:var(--fs-base);color:var(--text);border-radius:0;
+  border-bottom:1px solid var(--border);padding:0 var(--s1);
+}
+.mobile-menu li:last-child .nav-link{border-bottom:0}
+.mobile-menu .nav-link[aria-current="page"]{font-weight:600}
+
+/* ============================================================
+   5. 首页：编辑式刊头
+   ============================================================ */
+.intro{padding:var(--s6) 0 var(--s7)}
+.intro-kicker{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.13em;
+  color:var(--primary);margin:0 0 var(--s5);
+}
+.intro h1{
+  font-family:var(--font-serif);
+  font-size:var(--fs-display);font-weight:500;
+  letter-spacing:-.045em;line-height:1.18;
+  margin:0 0 var(--s5);max-width:760px;
+}
+.intro h1 em{font-style:normal;color:var(--primary)}
+.intro .bio{color:var(--text-2);max-width:58ch;margin:0 0 var(--s6)}
+.focus-tags{
+  display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);
+  margin:0;padding:0;list-style:none;
+}
+.focus-tags li{
+  display:flex;align-items:center;gap:var(--s2);
+  font-size:var(--fs-sm);color:var(--text-2);
+}
+.focus-tags li::before{content:"";width:4px;height:4px;background:var(--primary)}
+
+.section-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);
+  margin:0 0 var(--s4);padding:var(--s4) 0;
+  border-top:1px solid var(--text);
+  border-bottom:1px solid var(--border);
+}
+.section-head h2{font-size:var(--fs-sm);font-weight:600;letter-spacing:.08em;margin:0}
+.section-head .count{font-family:var(--font-mono);font-size:11px;color:var(--text-2)}
+
+/* ============================================================
+   6. 文章卡片：索引式排版
+   ============================================================ */
+.post-list{display:grid;gap:var(--s4);margin:0;padding:0;list-style:none}
+.post-card{
+  display:grid;grid-template-columns:40px minmax(0,1fr) 20px;
+  gap:var(--s4);align-items:start;
+  padding:var(--s5);border-radius:var(--r2);
+  background:var(--glass-bg);
+  backdrop-filter:blur(var(--glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.4);
+  border:1px solid var(--glass-line);
+  box-shadow:var(--glass-shadow);
+  cursor:pointer;
+}
+.post-card:hover{border-color:rgba(49,74,58,.28)}
+.post-index{
+  padding-top:3px;
+  font-family:var(--font-mono);font-size:11px;color:var(--text-2);
+  font-variant-numeric:tabular-nums;
+}
+.post-main{min-width:0}
+.card-meta{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);
+  font-size:var(--fs-sm);color:var(--text-2);margin:0 0 var(--s2);
+}
+.card-meta time{font-variant-numeric:tabular-nums}
+.card-title{font-size:var(--fs-md);font-weight:600;letter-spacing:-.01em;margin:0 0 var(--s2);line-height:1.45}
+.card-title a{color:inherit;text-decoration:none}
+.card-excerpt{color:var(--text-2);font-size:var(--fs-15);max-width:62ch;margin:0}
+.post-arrow{color:var(--primary);margin-top:2px;transition:transform var(--dur-med) var(--spring-ease)}
+.post-card:hover .post-arrow{transform:translate(2px,-2px)}
+.mini-tag{
+  display:inline-block;font-size:var(--fs-xs);color:var(--text-2);
+  padding:0 var(--s2);border-radius:var(--r1);
+  background:var(--accent-soft);text-decoration:none;
+}
+.post-card:hover .mini-tag{background:rgba(49,74,58,.13)}
+
+/* ============================================================
+   7. 文章详情（正文干净稳定，无玻璃无反光）
+   ============================================================ */
+.post{max-width:var(--measure);margin:0 auto;padding-top:var(--s6)}
+.post-head{margin-bottom:var(--s6);border-bottom:1px solid var(--text);padding-bottom:var(--s6)}
+.back-link{
+  display:inline-flex;align-items:center;gap:var(--s2);
+  font-size:var(--fs-sm);color:var(--text-2);text-decoration:none;
+  min-height:44px;margin-bottom:var(--s4);
+}
+.back-link:hover{color:var(--text)}
+.post-title{
+  font-size:clamp(28px,4.5vw,40px);font-weight:600;
+  letter-spacing:-.025em;line-height:1.35;margin:0 0 var(--s4);
+}
+.post-meta{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);
+  margin:0;font-size:var(--fs-sm);color:var(--text-2);
+}
+.prose{font-size:var(--fs-base)}
+.prose>p:first-child{font-size:var(--fs-md);color:#454941}
+.prose h2{
+  font-size:var(--fs-lg);margin:var(--s7) 0 var(--s4);
+  padding-top:var(--s5);border-top:1px solid var(--border);
+}
+.prose h2::before{
+  content:"/";color:var(--primary);margin-right:var(--s2);
+  font-family:var(--font-serif);font-weight:400;
+}
+.prose h3{font-size:var(--fs-md);margin:var(--s6) 0 var(--s3)}
+.prose p{margin:0 0 var(--s4)}
+.prose a{
+  color:var(--text);text-decoration:underline;
+  text-decoration-color:rgba(29,33,28,.3);text-underline-offset:3px;
+  transition:text-decoration-color var(--dur-fast) ease;
+}
+.prose a:hover{text-decoration-color:var(--text)}
+.prose blockquote{
+  margin:var(--s6) 0;padding:var(--s2) 0 var(--s2) var(--s5);
+  border-left:2px solid var(--primary);color:var(--text-2);
+}
+.prose blockquote p{margin:0}
+.prose ul,.prose ol{margin:0 0 var(--s4);padding-left:var(--s5)}
+.prose li{margin-bottom:var(--s1)}
+.prose pre{
+  margin:var(--s5) 0;padding:var(--s4);
+  background:var(--code-bg);color:var(--code-ink);
+  border-radius:var(--r2);overflow-x:auto;
+  font-size:14px;line-height:1.6;
+}
+.prose code{font-family:var(--font-mono);font-size:.92em}
+.prose :not(pre)>code{
+  background:rgba(29,33,28,.06);
+  padding:1px var(--s1);border-radius:var(--r1);word-break:break-word;
+}
+.prose img{border-radius:var(--r2);border:1px solid var(--border)}
+.prose hr{border:none;border-top:1px solid var(--border);margin:var(--s7) 0}
+.prose sup{font-size:.75em}
+.prose .footnotes{font-size:var(--fs-sm);color:var(--text-2)}
+.pager{
+  display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);
+  margin:var(--s7) 0 0;padding:var(--s5) 0 0;
+  border-top:1px solid var(--border);
+}
+.pager-item{
+  display:flex;flex-direction:column;gap:var(--s1);
+  padding:var(--s3) var(--s4);border-radius:var(--r2);
+  border:1px solid var(--border);background:var(--surface);
+  text-decoration:none;color:var(--text);
+  transition:border-color var(--dur-fast) ease;
+}
+.pager-item:hover{border-color:rgba(49,74,58,.35)}
+.pager-item[aria-hidden="true"]{visibility:hidden}
+.pager-label{font-size:var(--fs-xs);color:var(--text-2);letter-spacing:.06em}
+.pager-title{font-size:var(--fs-sm);font-weight:600}
+.pager-item:last-child{text-align:right;align-items:flex-end}
+
+/* ============================================================
+   8. 标签与归档
+   ============================================================ */
+.page-head{max-width:var(--measure);margin:0 auto;padding-top:var(--s6)}
+.page-head h1{
+  font-family:var(--font-serif);font-size:clamp(30px,4.5vw,40px);
+  font-weight:500;letter-spacing:-.025em;
+  margin:0 0 var(--s2);
+}
+.page-sub{color:var(--text-2);margin:0 0 var(--s5)}
+.tag-block{max-width:var(--measure);margin:0 auto var(--s6)}
+.tag-block>h2,.arch-block>h2{
+  font-size:var(--fs-sm);font-weight:600;letter-spacing:.08em;
+  border-top:1px solid var(--text);border-bottom:1px solid var(--border);
+  padding:var(--s4) 0;margin:0 0 var(--s4);
+}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.chip{
+  font-size:var(--fs-sm);color:var(--text-2);cursor:pointer;
+  padding:var(--s1) var(--s3);min-height:32px;
+  border:1px solid var(--border);border-radius:var(--r2);
+  background:var(--surface);
+  transition:all var(--dur-fast) var(--spring-ease);
+}
+.chip:hover{border-color:var(--text-2);color:var(--text)}
+.chip.is-on{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+.chip-n{font-family:var(--font-mono);font-size:11px;margin-left:var(--s2);opacity:.75}
+.arch-block{max-width:var(--measure);margin:0 auto}
+.years{margin:0;padding:0;list-style:none}
+.year{
+  font-family:var(--font-serif);font-size:var(--fs-lg);font-weight:500;
+  color:var(--primary);margin:var(--s5) 0 var(--s2);
+}
+.archive{margin:0;padding:0;list-style:none}
+.row{border-bottom:1px solid var(--border)}
+.row a{
+  display:flex;align-items:baseline;gap:var(--s4);
+  padding:var(--s3) 0;color:inherit;text-decoration:none;
+}
+.row time{font-size:var(--fs-sm);color:var(--text-2);flex:none;font-variant-numeric:tabular-nums}
+.row-title{flex:1;min-width:0}
+.row a:hover .row-title{text-decoration:underline;text-underline-offset:3px}
+.row-tags{display:flex;gap:var(--s2);flex:none;font-size:var(--fs-xs);color:var(--text-2)}
+
+/* ============================================================
+   9. 关于
+   ============================================================ */
+.about{max-width:var(--measure);margin:0 auto;padding-top:var(--s6)}
+.about h1{
+  font-family:var(--font-serif);font-size:clamp(30px,4.5vw,40px);
+  font-weight:500;letter-spacing:-.025em;margin:0 0 var(--s5);
+}
+.contact-list{margin:var(--s3) 0 0;padding:0;list-style:none}
+.contact-list li{
+  display:flex;gap:var(--s3);align-items:baseline;
+  padding:var(--s2) 0;border-bottom:1px solid var(--border);
+}
+.contact-list .label{font-size:var(--fs-sm);color:var(--text-2);width:64px;flex:none}
+
+/* ============================================================
+   10. 写作台
+   ============================================================ */
+.studio{max-width:var(--measure);margin:0 auto;padding-top:var(--s6)}
+.studio-panel{
+  border-radius:var(--r3);padding:var(--s5);margin-bottom:var(--s6);
+  background:var(--glass-bg);
+  backdrop-filter:blur(var(--glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.4);
+  border:1px solid var(--glass-line);
+  box-shadow:var(--glass-shadow);
+}
+.frow{margin-bottom:var(--s4)}
+.frow label{
+  display:block;font-size:var(--fs-sm);color:var(--text-2);margin-bottom:var(--s1);
+}
+.frow input,.frow textarea{
+  width:100%;background:var(--surface);color:var(--text);
+  border:1px solid var(--border);border-radius:var(--r1);
+  padding:10px var(--s3);font:inherit;
+  transition:border-color var(--dur-fast) ease,box-shadow var(--dur-fast) ease;
+}
+.frow input:focus,.frow textarea:focus{
+  outline:none;border-color:var(--primary);
+  box-shadow:0 0 0 3px var(--accent-soft);
+}
+.frow textarea{min-height:220px;resize:vertical;font-family:var(--font-mono);font-size:14px;line-height:1.65}
+.frow-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.studio-actions{display:flex;flex-wrap:wrap;gap:var(--s3);margin:var(--s5) 0 var(--s3)}
+.studio-status{min-height:20px;margin:0;font-size:var(--fs-sm);color:var(--text-2)}
+.studio-status.is-error{color:var(--err)}
+.studio-preview{margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid var(--border)}
+.studio-preview-title{font-size:var(--fs-lg);margin:0 0 var(--s4)}
+.studio-help{margin-top:var(--s4);font-size:var(--fs-sm);color:var(--text-2)}
+.studio-help summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.studio-help-body ul{margin:var(--s2) 0 0;padding-left:var(--s5)}
+.studio-help-body li{margin-bottom:var(--s1)}
+.studio-posts{margin-bottom:var(--s6)}
+.studio-list{margin:0;padding:0;list-style:none}
+.mgmt-row{
+  display:flex;align-items:baseline;gap:var(--s3);
+  padding:var(--s3) 0;border-bottom:1px solid var(--border);
+}
+.mgmt-idx{
+  font-family:var(--font-mono);font-size:11px;color:var(--text-2);
+  width:22px;flex:none;font-variant-numeric:tabular-nums;
+}
+.mgmt-main{flex:1;min-width:0}
+.mgmt-title{
+  display:block;font-weight:500;color:var(--text);text-decoration:none;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+a.mgmt-title:hover{text-decoration:underline;text-underline-offset:3px}
+.mgmt-title.is-del{color:var(--text-2);text-decoration:line-through;font-weight:400}
+.mgmt-sub{display:block;font-size:var(--fs-xs);color:var(--text-2);margin-top:2px}
+.mgmt-ops{display:flex;gap:var(--s1);flex:none}
+.mini-act{
+  font-size:var(--fs-sm);color:var(--text-2);cursor:pointer;
+  padding:var(--s1) var(--s2);border-radius:var(--r1);
+  background:none;border:none;min-height:32px;
+  transition:all var(--dur-fast) ease;text-decoration:none;
+}
+.mini-act:hover{color:var(--text);background:var(--accent-soft)}
+.mini-act.danger{background:var(--err);color:#fff}
+.studio-empty{color:var(--text-2);font-size:var(--fs-sm);padding:var(--s3) 0;list-style:none}
+
+/* ============================================================
+   11. 按钮（玻璃按钮保持原有类名）
+   ============================================================ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
+  min-height:44px;padding:0 var(--s4);border-radius:var(--r2);cursor:pointer;
+  font-size:var(--fs-sm);font-weight:500;text-decoration:none;
+  transition:transform var(--dur-fast) var(--spring-ease),
+    background var(--dur-fast) ease,color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,box-shadow var(--dur-fast) ease;
+}
+.btn-solid{background:var(--primary);color:var(--primary-text);border:1px solid var(--primary)}
+.btn-solid:hover{background:#3C5A47;border-color:#3C5A47}
+.btn-glass{
+  background:var(--glass-bg);color:var(--text);border:1px solid var(--glass-line);
+  backdrop-filter:blur(var(--glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.4);
+  box-shadow:var(--glass-shadow);
+}
+.btn-glass:hover{border-color:rgba(49,74,58,.3)}
+.btn.is-pressing{transform:scale(.96)}
+.chip.is-pressing{transform:scale(.96)}
+
+/* ============================================================
+   12. 页脚 / 404
+   ============================================================ */
+.site-footer{
+  border-top:1px solid var(--border);
+  padding:var(--s6) 0;margin-top:var(--s8);
+}
+.footer-wrap{
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s5);
+  font-size:var(--fs-sm);color:var(--text-2);
+}
+.footer-nav{margin-left:auto;display:flex;gap:var(--s4)}
+.footer-nav a{color:var(--text-2);text-decoration:none}
+.footer-nav a:hover{color:var(--text)}
+.nf{max-width:var(--measure);margin:0 auto;padding-top:var(--s7)}
+.nf .kicker{font-family:var(--font-mono);font-size:11px;letter-spacing:.13em;color:var(--primary);margin:0 0 var(--s4)}
+.nf h1{font-family:var(--font-serif);font-size:clamp(28px,4.5vw,40px);font-weight:500;letter-spacing:-.025em;margin:0 0 var(--s3)}
+.nf p{color:var(--text-2);margin:0 0 var(--s5)}
+
+/* ============================================================
+   13. 响应式
+   ============================================================ */
+@media (max-width:680px){
+  .wrap{padding-inline:var(--s4)}
+  body{background-size:48px 48px}
+  .header-wrap{height:60px;gap:var(--s2)}
+  .main-nav{display:none}
+  .menu-btn{display:flex}
+  .motion-toggle{margin-left:auto}
+  .motion-toggle .label-text{
+    position:absolute;width:1px;height:1px;margin:-1px;
+    clip:rect(0 0 0 0);overflow:hidden;white-space:nowrap;
+  }
+  .intro{padding-top:var(--s4)}
+  .intro h1{letter-spacing:-.035em}
+  .post-card{padding:var(--s4);grid-template-columns:minmax(0,1fr) 20px;gap:var(--s3)}
+  .post-index{grid-column:1 / -1;padding:0}
+  .post-arrow{grid-column:2;grid-row:2}
+  .row a{flex-wrap:wrap;gap:var(--s2)}
+  .row-tags{display:none}
+  .frow-2{grid-template-columns:1fr}
+  .pager{grid-template-columns:1fr}
+  .pager-item:last-child{text-align:left;align-items:flex-start}
+  .mgmt-row{flex-wrap:wrap}
+  .mgmt-ops{margin-left:auto}
+  .studio-panel{padding:var(--s4)}
+}
+
+/* ============================================================
+   14. 减少动画（系统 + 界面开关双通道）
+   ============================================================ */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    transition-duration:.01ms !important;
+  }
+  html{scroll-behavior:auto}
+}
+html[data-motion="off"] *{
+  animation-duration:.01ms !important;
+  transition-duration:.01ms !important;
+}
+html[data-motion="off"] [data-glass]::after{display:none}
+html[data-motion="off"]{scroll-behavior:auto}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="wrap header-wrap">
+    <a class="site-name" href="#/">Jason 的博客<span class="dot" aria-hidden="true"></span></a>
+    <nav class="main-nav" aria-label="主导航">
+      <ul>
+        <li><a class="nav-link" href="#/" data-nav="home" aria-current="page">文章</a></li>
+        <li><a class="nav-link" href="#/tags" data-nav="tags">标签</a></li>
+        <li><a class="nav-link" href="#/studio" data-nav="studio">写作台</a></li>
+        <li><a class="nav-link" href="#/about" data-nav="about">关于</a></li>
+      </ul>
+      <span class="nav-indicator" id="navInk" aria-hidden="true"></span>
+    </nav>
+    <button class="motion-toggle" id="motionToggle" aria-pressed="false" type="button">
+      <span class="switch" aria-hidden="true"></span>
+      <span class="label-text">减少动画</span>
+    </button>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu" type="button">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 5.5h14M3 10h14M3 14.5h14"/>
+      </svg>
+      <span class="vh">打开菜单</span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu" hidden>
+    <ul>
+      <li><a class="nav-link" href="#/" data-nav="home">文章</a></li>
+      <li><a class="nav-link" href="#/tags" data-nav="tags">标签</a></li>
+      <li><a class="nav-link" href="#/studio" data-nav="studio">写作台</a></li>
+      <li><a class="nav-link" href="#/about" data-nav="about">关于</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="site-footer">
+  <div class="wrap footer-wrap">
+    <span>© 2026 Jason 的博客</span>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="feed.xml">RSS</a>
+      <a href="https://github.com/lanyu1030" target="_blank" rel="noopener noreferrer me">GitHub</a>
+      <a href="https://space.bilibili.com/1448366478" target="_blank" rel="noopener noreferrer me">B站</a>
+      <a href="mailto:lanyu916916@outlook.com">邮箱</a>
+    </nav>
+  </div>
+</footer>
+
+<!-- 你发布的文章与删除记录会保存在这里（本机浏览器 + 导出的 index.html） -->
+<script type="application/json" id="postData">{"posts":[],"deleted":[]}</script>
+
+<script>
+(function(){
+'use strict';
+
+/* 快照：捕获当前完整页面源码，供「下载 index.html」重建站点文件 */
+const SOURCE = '<!doctype html>\n' + document.documentElement.outerHTML;
+
+/* ============================================================
+   内置文章（示例内容，可直接编辑/删除本数组）
+   ============================================================ */
+const POSTS = [
+{
+  slug:'built-with-ai', title:'我让 AI 给我搭了这个博客', date:'2026-12-12',
+  tags:['折腾','AI'],
+  excerpt:'这个博客不是我一行一行敲出来的：我说清楚想要什么，AI 写代码，我验收。最难的是把「想要什么」说清楚。',
+  html:`<p>这个博客不是我一行一行敲出来的。我的角色更像布置作业：我说清楚想要什么，AI 负责写代码，我负责验收和挑毛病。整个过程最难的不是技术，是把「我想要什么样」说清楚。</p>
+<h2>分工</h2>
+<ol>
+<li><strong>我：</strong>提需求、定标准、验收。比如「正文区不许花哨」「手机上要好看」。</li>
+<li><strong>AI：</strong>写代码、修 bug、解释每一段是干嘛的——看不懂就问，问到懂为止。</li>
+<li><strong>GitHub Pages：</strong>免费托管。push 上去过一分钟，就有一个能在同学面前打开的网址<sup id="fnref1"><a href="#fn1">[1]</a></sup>。</li>
+</ol>
+<p>一开始我按教程准备用 Astro 搭框架，后来发现自己真正要的是「能把一个文件发给任何人都能打开」，于是改成现在这种单文件方案——这算我做的第一个架构决策。</p>
+<pre><code><span class="tk-c"># 部署到 GitHub Pages 的核心三行</span>
+git remote add origin git@github.com:lanyu1030/lanyu1030.github.io.git
+git add . &amp;&amp; git commit -m <span class="tk-s">"first post"</span>
+git push -u origin main</code></pre>
+<blockquote><p>提需求比写代码难。AI 不缺能力，缺的是你说清楚的那段话。</p></blockquote>
+<p>我的验收清单只有三条：手机打开不乱、断网也能看、没有花里胡哨的东西。三条都过，才算上线。</p>
+<div class="footnotes">
+<h2>脚注</h2>
+<ol>
+<li id="fn1">GitHub Pages 会送一个 xxx.github.io 的免费域名；绑定自己的域名每年约 30–60 元，不买也完全能用。<a href="#fnref1" aria-label="返回正文">↩</a></li>
+</ol>
+</div>
+<p>对了，你现在看到的这篇文章，就是我「验收清单」的第一号样本。</p>`
+},
+{
+  slug:'my-ai-toolbox', title:'我的 AI 工具箱（2026 期末版）', date:'2026-11-28',
+  tags:['AI','工具'],
+  excerpt:'初二的课余时间不多，工具要少而顺手。这是我期末这周的常驻阵容，和使用约定。',
+  html:`<p>初二的课余时间不多，工具要少而顺手。这是我期末这周的常驻阵容——不多，但每个都在手机里躺着。</p>
+<h2>常驻阵容</h2>
+<table>
+<thead><tr><th>用途</th><th>工具</th><th>一句话点评</th></tr></thead>
+<tbody>
+<tr><td>随手问</td><td>豆包</td><td>反应快，语音输入顺手，等车时用</td></tr>
+<tr><td>长资料</td><td>Kimi</td><td>能吃几十页 PDF，读说明书神器</td></tr>
+<tr><td>写代码</td><td>DeepSeek</td><td>代码稳，还会讲思路，适合边学边抄</td></tr>
+<tr><td>画图</td><td>即梦</td><td>出图快，给文章配图够用</td></tr>
+</tbody>
+</table>
+<h2>使用约定</h2>
+<ul>
+<li>作业独立完成，AI 只当讲解员，不当代笔；</li>
+<li>它给的结论要抽查——追问一句「为什么」，再自己验一遍；</li>
+<li>不懂的问题先自己想十分钟，再问 AI，最后才问人。</li>
+</ul>
+<p>工具换得很快，这份清单半年后大概会过时。但约定不会过时：工具是给思考提速的，不是替我思考的。</p>`
+},
+{
+  slug:'prompt-tips', title:'写提示词的五个笨办法', date:'2026-11-05',
+  tags:['提示词','AI'],
+  excerpt:'提示词不是咒语，是需求单。五个笨办法加一个真实模板，全是我踩坑踩出来的。',
+  html:`<p>网上把提示词讲得像咒语，其实把话说明白就行。下面五个笨办法，全是我踩坑踩出来的。</p>
+<h2>五个笨办法</h2>
+<ol>
+<li><strong>先报身份和任务。</strong>「你是我的英语外教」比「帮我改作文」少绕三圈。</li>
+<li><strong>给例子，别形容。</strong>贴一段你满意的范文，胜过十个「要自然一点」。</li>
+<li><strong>把「不要什么」写出来。</strong>不写，它就自作主张加表情符号和感叹号。</li>
+<li><strong>一次一个任务。</strong>「总结、改写、再翻译」一口气提，它容易顾头不顾尾。</li>
+<li><strong>不满意就说哪里不满意。</strong>接着原对话改，比重新开一聊效率高一倍。</li>
+</ol>
+<h2>一个我的真实模板</h2>
+<pre><code>角色：你是我的英语外教。
+任务：把下面的作文改成初二学生写得出的样子，
+      只改语法和用词，保留我的原意。
+不要：不要用超出初二词汇表的词，不要改变意思，
+      不要加任何评论。
+作文：（把作文贴在这里）</code></pre>
+<p>这个模板我用了半个学期。你会发现里面没有一句玄乎的话——好的提示词像好的需求单：清楚、有边界、能验收。</p>`
+},
+{
+  slug:'ai-for-midterm', title:'用 AI 复习期中考，靠谱吗？', date:'2026-10-18',
+  tags:['学习','AI'],
+  excerpt:'当老师，靠谱；当答案，不靠谱。期中考前一周的 AI 复习实测。',
+  html:`<p>期中考前一周，我把 AI 当复习工具试了试。结论先说：当老师，靠谱；当答案，不靠谱。</p>
+<h2>我怎么用</h2>
+<ol>
+<li><strong>错题重讲。</strong>把错题拍给它，让它假装我是没听懂的学生，从头讲一遍。</li>
+<li><strong>同类题加练。</strong>「再出三道同类型的，别超纲」，比翻教辅快。</li>
+<li><strong>费曼检查。</strong>我讲一遍给它听，让它挑我哪里讲含糊了——这招最痛也最有用。</li>
+</ol>
+<table>
+<thead><tr><th>科目</th><th>用法</th><th>结论</th></tr></thead>
+<tbody>
+<tr><td>数学</td><td>错题讲解 + 加练</td><td>好用，但答案要自己重算</td></tr>
+<tr><td>英语</td><td>作文修改</td><td>好用，模板见<a href="#/article/prompt-tips">《写提示词的五个笨办法》</a></td></tr>
+<tr><td>物理</td><td>概念解释</td><td>一般，会一本正经地说错话</td></tr>
+</tbody>
+</table>
+<p>最需要注意的就是最后一条：AI 会一本正经地说错话，术语叫幻觉<sup id="fnref1"><a href="#fn1">[1]</a></sup>。所以我给自己定了条铁律——它给的每个数字，我都自己重算一遍。神奇的是，重算的过程本身就是最好的复习。</p>
+<div class="footnotes">
+<h2>脚注</h2>
+<ol>
+<li id="fn1">幻觉（hallucination）：模型生成听起来很有道理、实际是编造的内容。用 AI 学习前，先接受「它不是永远对的」这个前提。<a href="#fnref1" aria-label="返回正文">↩</a></li>
+</ol>
+</div>
+<p>考完对答案，物理错了两道——都在我重算过的范围之外。工具提升了效率，但分数还是长在自己身上的。</p>`
+},
+{
+  slug:'first-year-with-ai', title:'搞 AI 的第一年', date:'2026-09-26',
+  tags:['随笔'],
+  excerpt:'一年过去，变化最大的不是 AI，是我把话说清楚的能力。',
+  html:`<p>去年这个时候，我对 AI 的全部用法是「帮我写作文摘抄」。一年过去，它帮我搭了网站、讲了错题、把脑子里模糊的想法变成清单。回头看，变化最大的不是 AI，是我把话说清楚的能力。</p>
+<figure class="fig">
+<svg viewBox="0 0 680 280" role="img" aria-label="抽象构成：左侧是任务拆解的层级条，右侧是大面积留白与一枚唯一的墨点" xmlns="http://www.w3.org/2000/svg">
+  <rect width="680" height="280" fill="#F2F2F0"/>
+  <g stroke="#E2E2DF" stroke-width="1">
+    <line x1="48" y1="0" x2="48" y2="280"/>
+    <line x1="0" y1="216" x2="680" y2="216"/>
+  </g>
+  <g>
+    <rect x="48" y="64" width="216" height="14" rx="7" fill="#2A2A28"/>
+    <rect x="48" y="94" width="168" height="8" rx="4" fill="#B9B9B4"/>
+    <rect x="48" y="112" width="188" height="8" rx="4" fill="#CDCDC9"/>
+    <rect x="48" y="130" width="128" height="8" rx="4" fill="#CDCDC9"/>
+  </g>
+  <circle cx="560" cy="96" r="12" fill="#111111"/>
+</svg>
+<figcaption>图 1 · 一件事拆开看：我负责说清楚（深色），AI 负责跑起来（浅色），中间的留白是我检查的时间</figcaption>
+</figure>
+<p>刚开始我也迷信工具，装了一堆 App，收藏了一百篇「必看教程」。后来发现真正让我进步的只有一件事：每折腾完一个东西，把它写下来——想要什么、踩了什么坑、下次怎么改。写作会逼着你承认，哪些地方其实没想明白。</p>
+<blockquote><p>工具不会替你思考，它只会把你思考的程度放大。</p></blockquote>
+<p>初二作业不少，折腾的时间都是挤出来的。但这个博客我打算一直写下去——写给几年后的自己看：那时候的我，正在琢磨什么。</p>`
+}
+];
+
+/* ============================================================
+   数据层：本机发布 + 烧录 + 内置，按 slug 去重
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function escHtml(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function todayISO(){
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function computeMinutes(p){
+  const t = String(p && p.html || '').replace(/<[^>]*>/g, ' ');
+  return Math.max(1, Math.round(t.replace(/\s+/g, '').length / 400));
+}
+
+const SKEY = 'cy-posts', DKEY = 'cy-draft', XKEY = 'cy-deleted';
+let STORED = [];
+try{
+  const v = JSON.parse(localStorage.getItem(SKEY) || '[]');
+  if (Array.isArray(v)) STORED = v;
+}catch(_){ STORED = []; }
+
+/* 删除记录（墓碑）：覆盖内置/烧录/本机所有文章 */
+let DELETED = [];
+try{
+  const v = JSON.parse(localStorage.getItem(XKEY) || '[]');
+  if (Array.isArray(v)) DELETED = v;
+}catch(_){ DELETED = []; }
+function saveDeleted(){ try{ localStorage.setItem(XKEY, JSON.stringify(DELETED)); }catch(_){} }
+
+let CUSTOM = [];
+try{
+  const v = JSON.parse($('#postData').textContent || '[]');
+  if (Array.isArray(v)) CUSTOM = v;
+  else if (v && typeof v === 'object'){
+    CUSTOM = Array.isArray(v.posts) ? v.posts : [];
+    const dl = Array.isArray(v.deleted) ? v.deleted : [];
+    dl.forEach(d => {
+      const slug = typeof d === 'string' ? d : d && d.slug;
+      if (slug && !DELETED.some(x => x.slug === slug))
+        DELETED.push(typeof d === 'string' ? { slug: slug, title: d, date: '' } : d);
+    });
+    if (dl.length) saveDeleted();
+  }
+}catch(_){ CUSTOM = []; }
+
+let ALL = [];
+function rebuild(){
+  const del = {};
+  DELETED.forEach(d => { if (d && d.slug) del[d.slug] = 1; });
+  const seen = {};
+  ALL = [];
+  [...STORED, ...CUSTOM, ...POSTS].forEach(p => {
+    if (!p || !p.slug || !p.title || seen[p.slug] || del[p.slug]) return;
+    seen[p.slug] = 1;
+    p.tags = Array.isArray(p.tags) ? p.tags : [];
+    if (!p.minutes) p.minutes = computeMinutes(p);
+    ALL.push(p);
+  });
+  ALL.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+function saveStore(){
+  try{ localStorage.setItem(SKEY, JSON.stringify(STORED)); }catch(_){}
+}
+
+/* ============================================================
+   Markdown → HTML（写作台用，先转义再解析，安全）
+   ============================================================ */
+function inlineMd(s){
+  s = escHtml(s);
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy">');
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return s;
+}
+function md2html(src){
+  const lines = String(src).replace(/\r\n?/g,'\n').split('\n');
+  const out = []; let mode = null, buf = [];
+  const close = () => {
+    if (!mode) return;
+    if (mode === 'p') out.push('<p>' + buf.join('<br>') + '</p>');
+    else if (mode === 'ul') out.push('<ul>' + buf.map(x => '<li>' + x + '</li>').join('') + '</ul>');
+    else if (mode === 'ol') out.push('<ol>' + buf.map(x => '<li>' + x + '</li>').join('') + '</ol>');
+    else if (mode === 'q') out.push('<blockquote><p>' + buf.join('<br>') + '</p></blockquote>');
+    mode = null; buf = [];
+  };
+  for (let i = 0; i < lines.length; i++){
+    const t = lines[i].trim();
+    if (t.indexOf('```') === 0){
+      close();
+      const body = []; i++;
+      while (i < lines.length && lines[i].trim().indexOf('```') !== 0){ body.push(lines[i]); i++; }
+      out.push('<pre><code>' + escHtml(body.join('\n')) + '</code></pre>');
+      continue;
+    }
+    if (t === ''){ close(); continue; }
+    if (/^-{3,}$/.test(t)){ close(); out.push('<hr>'); continue; }
+    let m;
+    if (m = t.match(/^(#{1,3})\s+(.*)/)){
+      close();
+      const lv = m[1].length <= 2 ? 2 : 3;
+      out.push('<h' + lv + '>' + inlineMd(m[2]) + '</h' + lv + '>');
+      continue;
+    }
+    if (m = t.match(/^&gt;\s?(.*)/) || t.match(/^>\s?(.*)/)){
+      if (mode !== 'q'){ close(); mode = 'q'; }
+      buf.push(inlineMd(m[1])); continue;
+    }
+    if (m = t.match(/^[-*]\s+(.*)/)){
+      if (mode !== 'ul'){ close(); mode = 'ul'; }
+      buf.push(inlineMd(m[1])); continue;
+    }
+    if (m = t.match(/^\d+[.、)]\s+(.*)/)){
+      if (mode !== 'ol'){ close(); mode = 'ol'; }
+      buf.push(inlineMd(m[1])); continue;
+    }
+    if (mode !== 'p'){ close(); mode = 'p'; }
+    buf.push(inlineMd(t));
+  }
+  close();
+  return out.join('\n');
+}
+function autoExcerpt(body){
+  const line = String(body).split('\n').map(s => s.trim()).find(s =>
+    s && s.indexOf('#') !== 0 && s.indexOf('```') !== 0 &&
+    s.indexOf('>') !== 0 && s.indexOf('-') !== 0) || '';
+  const text = line.replace(/!\[[^\]]*\]\([^)]*\)|\[([^\]]*)\]\([^)]*\)|[*`]/g, '$1').trim();
+  if (!text) return '（暂无摘要）';
+  return text.length > 64 ? text.slice(0, 64) + '…' : text;
+}
+
+/* ============================================================
+   弹簧物理：半隐式欧拉积分器（stiffness / damping / mass 可调）
+   ============================================================ */
+const live = new Set();
+function spring(o){
+  const k = o.stiffness ?? 170, d = o.damping ?? 22, m = o.mass ?? 1;
+  const eps = o.precision ?? 0.001;
+  let x = o.from ?? 0, v = 0, raf = 0, last = performance.now(), stopped = false;
+  const h = {
+    cancel(){
+      if (stopped) return;
+      stopped = true; cancelAnimationFrame(raf); live.delete(h);
+      if (o.onDone) o.onDone();
+    }
+  };
+  function frame(now){
+    let dt = (now - last) / 1000; last = now;
+    if (dt > 0.032) dt = 0.032;
+    if (dt < 0) dt = 0;
+    const n = Math.max(1, Math.ceil(dt / 0.004)), hh = dt / n;
+    for (let i = 0; i < n; i++){
+      v += (-k * (x - o.to) - d * v) / m * hh;
+      x += v * hh;
+    }
+    if (Math.abs(x - o.to) < eps && Math.abs(v) < eps){
+      stopped = true; live.delete(h); x = o.to;
+      if (o.onUpdate) o.onUpdate(x);
+      if (o.onDone) o.onDone();
+      return;
+    }
+    if (o.onUpdate) o.onUpdate(x);
+    raf = requestAnimationFrame(frame);
+  }
+  live.add(h);
+  raf = requestAnimationFrame(frame);
+  return h;
+}
+function cancelSprings(){
+  Array.from(live).forEach(s => { try { s.cancel(); } catch(_){} });
+  live.clear();
+}
+
+/* ============================================================
+   动效偏好：系统 prefers-reduced-motion + 界面内开关（记忆）
+   ============================================================ */
+const root = document.documentElement;
+const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+const MKEY = 'cy-motion';
+let userMotion = null;
+try { userMotion = localStorage.getItem(MKEY); } catch(_){}
+function reduced(){
+  return userMotion ? userMotion === 'off' : mql.matches;
+}
+function motionOn(){ return !reduced(); }
+function applyMotion(){
+  const off = reduced();
+  root.dataset.motion = off ? 'off' : 'on';
+  const btn = $('#motionToggle');
+  if (btn) btn.setAttribute('aria-pressed', String(off));
+}
+$('#motionToggle').addEventListener('click', () => {
+  userMotion = reduced() ? 'on' : 'off';
+  try { localStorage.setItem(MKEY, userMotion); } catch(_){}
+  applyMotion();
+});
+if (mql.addEventListener){
+  mql.addEventListener('change', () => { if (userMotion === null) applyMotion(); });
+}
+
+/* ============================================================
+   入场动画：弹簧位移 + 线性透明度（克制：小位移、少过冲）
+   ============================================================ */
+function riseIn(scope){
+  const els = scope.querySelectorAll('[data-rise]');
+  if (!els.length) return;
+  els.forEach((el, i) => {
+    const dy = parseFloat(el.dataset.rise) || 14;
+    if (!motionOn()){ el.style.opacity = ''; el.style.transform = ''; return; }
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(' + dy + 'px)';
+    setTimeout(() => {
+      spring({
+        from:0, to:1, stiffness:180, damping:24, mass:1,
+        onUpdate(t){
+          el.style.transform = 'translateY(' + (dy * (1 - t)).toFixed(2) + 'px)';
+          el.style.opacity = clamp(t, 0, 1).toFixed(3);
+        },
+        onDone(){ el.style.transform = ''; el.style.opacity = ''; }
+      });
+    }, Math.min(i * 45, 320));
+  });
+}
+function filterRise(rows){
+  if (!motionOn()) return;
+  Array.prototype.forEach.call(rows, (el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(6px)';
+    setTimeout(() => {
+      spring({
+        from:0, to:1, stiffness:190, damping:24, mass:1,
+        onUpdate(t){
+          el.style.transform = 'translateY(' + (6 * (1 - t)).toFixed(2) + 'px)';
+          el.style.opacity = clamp(t, 0, 1).toFixed(3);
+        },
+        onDone(){ el.style.transform = ''; el.style.opacity = ''; }
+      });
+    }, Math.min(i * 20, 140));
+  });
+}
+
+/* ============================================================
+   液态玻璃动态反光：指针位置 → 高光角度；触屏 / 减少动画时静态
+   ============================================================ */
+const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+let sheenRaf = 0, lastPt = null;
+document.addEventListener('pointermove', e => {
+  lastPt = e;
+  if (sheenRaf) return;
+  sheenRaf = requestAnimationFrame(() => {
+    sheenRaf = 0;
+    if (!fineHover.matches || !motionOn() || !lastPt) return;
+    const g = lastPt.target && lastPt.target.closest
+      ? lastPt.target.closest('[data-glass]') : null;
+    if (!g) return;
+    const r = g.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    g.style.setProperty('--mx', (((lastPt.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+    g.style.setProperty('--my', (((lastPt.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+  });
+}, { passive:true });
+
+/* ============================================================
+   按压反馈 + 卡片悬浮抬升（弹簧）
+   ============================================================ */
+const PRESS_SEL = '.btn,.chip,.mini-act,.menu-btn,.motion-toggle,.back-link';
+function clearPress(){
+  document.querySelectorAll('.is-pressing').forEach(b => b.classList.remove('is-pressing'));
+}
+document.addEventListener('pointerdown', e => {
+  if (!motionOn()) return;
+  const b = e.target.closest && e.target.closest(PRESS_SEL);
+  if (b) b.classList.add('is-pressing');
+}, { passive:true });
+['pointerup','pointercancel'].forEach(ev =>
+  document.addEventListener(ev, clearPress, { passive:true }));
+window.addEventListener('blur', clearPress);
+
+function bindLiftCards(scope){
+  if (!motionOn() || !fineHover.matches) return;
+  scope.querySelectorAll('.post-card').forEach(card => {
+    if (card.dataset.liftBound) return;
+    card.dataset.liftBound = '1';
+    let ty = 0, ts = 1, anim = null;
+    const apply = () => {
+      card.style.transform = 'translateY(' + ty.toFixed(2) + 'px)' +
+        (ts !== 1 ? ' scale(' + ts.toFixed(3) + ')' : '');
+    };
+    const go = (yty, tts, micro) => {
+      if (anim) anim.cancel();
+      const fy = ty, fs = ts;
+      const p = micro
+        ? { stiffness:200, damping:26, mass:1, precision:.01 }
+        : { stiffness:170, damping:22, mass:1, precision:.01 };
+      anim = spring(Object.assign({}, p, { from:0, to:1, onUpdate(t){
+        ty = fy + (yty - fy) * t; ts = fs + (tts - fs) * t; apply();
+      }}));
+    };
+    card.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'touch') return;
+      go(-3, 1, false);
+    });
+    card.addEventListener('pointerleave', () => go(0, 1, false));
+    card.addEventListener('pointerdown', () => go(-1, .995, true));
+    card.addEventListener('pointerup', () => go(-3, 1, true));
+  });
+}
+
+/* ============================================================
+   导航指示器：弹簧滑动的 2px 底线
+   ============================================================ */
+let curLink = null, navSpring = null;
+const ink = { x:0, w:0 };
+function moveInk(link, animate){
+  const el = $('#navInk');
+  if (!el || !link) return;
+  const x = link.offsetLeft, w = link.offsetWidth;
+  if (!animate || !motionOn() || ink.w === 0){
+    ink.x = x; ink.w = w;
+    el.style.left = x + 'px'; el.style.width = w + 'px';
+    return;
+  }
+  if (navSpring) navSpring.cancel();
+  const apply = () => {
+    el.style.left = ink.x.toFixed(1) + 'px';
+    el.style.width = ink.w.toFixed(1) + 'px';
+  };
+  const p = { stiffness:200, damping:26, mass:.9, precision:.1 };
+  const s1 = spring(Object.assign({}, p, { from:ink.x, to:x, onUpdate(v){ ink.x = v; apply(); } }));
+  const s2 = spring(Object.assign({}, p, { from:ink.w, to:w, onUpdate(v){ ink.w = v; apply(); } }));
+  navSpring = { cancel(){ s1.cancel(); s2.cancel(); } };
+}
+function setNav(key){
+  let target = null;
+  document.querySelectorAll('.nav-link').forEach(l => {
+    if (key && l.dataset.nav === key){ target = l; l.setAttribute('aria-current','page'); }
+    else l.removeAttribute('aria-current');
+  });
+  curLink = target;
+  if (target) moveInk(target, ink.w > 0);
+  else {
+    const el = $('#navInk');
+    if (el) el.style.width = '0px';
+    ink.w = 0;
+  }
+}
+const mainNav = $('.main-nav');
+if (mainNav){
+  mainNav.addEventListener('mouseover', e => {
+    const l = e.target.closest && e.target.closest('.nav-link');
+    if (l && motionOn()) moveInk(l, true);
+  });
+  mainNav.addEventListener('mouseleave', () => { if (curLink) moveInk(curLink, true); });
+}
+window.addEventListener('resize', () => { if (curLink) moveInk(curLink, false); }, { passive:true });
+window.addEventListener('load', () => { if (curLink) moveInk(curLink, false); });
+
+/* ============================================================
+   移动端菜单
+   ============================================================ */
+const menuBtn = $('#menuBtn'), mobileMenu = $('#mobileMenu');
+function closeMenu(){
+  if (mobileMenu.hidden) return;
+  mobileMenu.hidden = true;
+  menuBtn.setAttribute('aria-expanded','false');
+}
+menuBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const open = mobileMenu.hidden;
+  mobileMenu.hidden = !open;
+  menuBtn.setAttribute('aria-expanded', String(open));
+});
+document.addEventListener('click', e => {
+  if (mobileMenu.hidden) return;
+  if (mobileMenu.contains(e.target) || menuBtn.contains(e.target)) return;
+  closeMenu();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+/* ============================================================
+   视图
+   ============================================================ */
+const ARROW = '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15L15 5M6 5h9v9"/></svg>';
+const BACK = '<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4L6.5 10l6 6"/></svg>';
+
+function cardHTML(p, i){
+  return `<article class="post-card" data-glass data-rise="12">
+  <span class="post-index" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+  <div class="post-main">
+    <p class="card-meta">
+      <time datetime="${p.date}">${p.date}</time>
+      <span>${p.minutes} 分钟</span>
+      ${p.tags.map(t => `<span class="mini-tag">${escHtml(t)}</span>`).join('')}
+    </p>
+    <h3 class="card-title"><a href="#/article/${encodeURIComponent(p.slug)}">${escHtml(p.title)}</a></h3>
+    <p class="card-excerpt">${escHtml(p.excerpt || '')}</p>
+  </div>
+  <span class="post-arrow" aria-hidden="true">${ARROW}</span>
+</article>`;
+}
+
+function homeView(){
+  return `<section class="intro" data-rise="18">
+  <p class="intro-kicker">JASON'S FIELD NOTES / AI &amp; GRADE-8</p>
+  <h1>把好奇折腾明白，<br><em>把过程写下来。</em></h1>
+  <p class="bio">我是 Jason，广州的初二学生，课余喜欢搞 AI。这里记录我做过的东西、踩过的坑，和正在琢磨的问题。</p>
+  <ul class="focus-tags" aria-label="当前关注">
+    <li>AI 工具</li><li>提示词</li><li>折腾记录</li>
+  </ul>
+</section>
+<section class="feed" aria-labelledby="feedH">
+  <div class="section-head" data-rise>
+    <h2 id="feedH">最新文章</h2>
+    <span class="count">共 ${ALL.length} 篇</span>
+  </div>
+  <div class="post-list">${ALL.map(cardHTML).join('')}</div>
+</section>`;
+}
+
+function articleView(p){
+  const idx = ALL.indexOf(p);
+  const newer = ALL[idx - 1], older = ALL[idx + 1];
+  return `<article class="post">
+  <header class="post-head" data-rise>
+    <a class="back-link" href="#/">${BACK}返回全部文章</a>
+    <h1 class="post-title">${escHtml(p.title)}</h1>
+    <p class="post-meta">
+      <time datetime="${p.date}">发布于 ${p.date}</time>
+      <span>阅读约 ${p.minutes} 分钟</span>
+      ${p.tags.map(t => `<a class="mini-tag" href="#/tags?t=${encodeURIComponent(t)}">${escHtml(t)}</a>`).join('')}
+    </p>
+  </header>
+  <div class="prose" data-rise>${p.html}</div>
+  <nav class="pager" data-rise aria-label="相邻文章">
+    ${newer ? `<a class="pager-item" href="#/article/${encodeURIComponent(newer.slug)}"><span class="pager-label">较新一篇</span><span class="pager-title">${escHtml(newer.title)}</span></a>` : '<span class="pager-item" aria-hidden="true"></span>'}
+    ${older ? `<a class="pager-item" href="#/article/${encodeURIComponent(older.slug)}"><span class="pager-label">较早一篇</span><span class="pager-title">${escHtml(older.title)}</span></a>` : '<span class="pager-item" aria-hidden="true"></span>'}
+  </nav>
+</article>`;
+}
+
+function tagsView(params){
+  let sel = params.get('t') || '';
+  const tagCount = {};
+  ALL.forEach(p => p.tags.forEach(t => { tagCount[t] = (tagCount[t] || 0) + 1; }));
+  const tags = Object.keys(tagCount).sort((a, b) =>
+    tagCount[b] - tagCount[a] || a.localeCompare(b, 'zh'));
+  if (sel && !tags.includes(sel)) sel = '';
+  const byYear = {};
+  ALL.forEach(p => {
+    const y = String(p.date).slice(0, 4);
+    (byYear[y] = byYear[y] || []).push(p);
+  });
+  const years = Object.keys(byYear).sort((a, b) => b.localeCompare(a));
+  const yearHTML = years.map(y => {
+    const rows = byYear[y].map(p =>
+      `<li class="row" data-tags="${escHtml(p.tags.join('|'))}"${sel && !p.tags.includes(sel) ? ' hidden' : ''} data-rise="6">
+  <a href="#/article/${encodeURIComponent(p.slug)}">
+    <time datetime="${p.date}">${escHtml(String(p.date).slice(5))}</time>
+    <span class="row-title">${escHtml(p.title)}</span>
+    <span class="row-tags">${p.tags.map(escHtml).join(' · ')}</span>
+  </a>
+</li>`).join('');
+    const empty = sel && !byYear[y].some(p => p.tags.includes(sel));
+    return `<li class="year-group"${empty ? ' hidden' : ''}>
+  <h3 class="year">${escHtml(y)}</h3>
+  <ul class="archive">${rows}</ul>
+</li>`;
+  }).join('');
+  const chips = [`<button type="button" class="chip${sel === '' ? ' is-on' : ''}" data-tag="" aria-pressed="${sel === ''}">全部<span class="chip-n">${ALL.length}</span></button>`]
+    .concat(tags.map(t =>
+      `<button type="button" class="chip${sel === t ? ' is-on' : ''}" data-tag="${escHtml(t)}" aria-pressed="${sel === t}">${escHtml(t)}<span class="chip-n">${tagCount[t]}</span></button>`))
+    .join('');
+  const nVisible = sel ? tagCount[sel] : ALL.length;
+  return `<section class="page-head" data-rise>
+  <h1>标签与归档</h1>
+  <p class="page-sub">${ALL.length} 篇文章，按标签或时间浏览。</p>
+</section>
+<section class="tag-block" data-rise aria-labelledby="byTagH">
+  <h2 id="byTagH">按标签</h2>
+  <div class="chips" role="group" aria-label="按标签筛选文章">${chips}</div>
+</section>
+<section class="arch-block" data-rise aria-labelledby="byTimeH">
+  <h2 id="byTimeH">按时间</h2>
+  <ul class="years">${yearHTML}</ul>
+  <p class="vh" role="status" id="filterStatus">${sel ? '已按标签「' + escHtml(sel) + '」筛选，共 ' + nVisible + ' 篇' : '显示全部 ' + ALL.length + ' 篇文章'}</p>
+</section>`;
+}
+
+function aboutView(){
+  return `<section class="about" data-rise>
+  <h1>关于</h1>
+  <div class="prose">
+    <p>我是 Jason，在广州读初二。课余时间喜欢搞 AI：让它们帮我搭网站、讲错题、把脑子里的模糊想法变成能用的东西。这个博客就是「折腾 + 记录」的地方——写下来，是为了以后知道自己当时在想什么。</p>
+    <h2>正在做</h2>
+    <ul>
+      <li><strong>本站</strong> — 单文件静态博客：AI 写代码，我提需求和验收。</li>
+      <li><strong>提示词练习册</strong> — 把常用的提示词整理成能复用的模板。</li>
+      <li><strong>错题讲解实验</strong> — 验证用 AI 讲错题到底靠不靠谱。</li>
+    </ul>
+    <h2>联系</h2>
+    <ul class="contact-list">
+      <li><span class="label">邮箱</span><a href="mailto:lanyu916916@outlook.com">lanyu916916@outlook.com</a></li>
+      <li><span class="label">GitHub</span><a href="https://github.com/lanyu1030" target="_blank" rel="noopener noreferrer me">github.com/lanyu1030</a></li>
+      <li><span class="label">B站</span><a href="https://space.bilibili.com/1448366478" target="_blank" rel="noopener noreferrer me">space.bilibili.com/1448366478</a></li>
+    </ul>
+    <h2>订阅</h2>
+    <p>全站输出 RSS：<a href="feed.xml">feed.xml</a>（内置文章；写作台发布的文章在下载的 index.html 里）。</p>
+  </div>
+</section>`;
+}
+
+function notFoundView(){
+  return `<section class="nf" data-rise>
+  <p class="kicker">404</p>
+  <h1>没有这个页面</h1>
+  <p>链接可能拼错了，或者文章还没有写出来。</p>
+  <p><a class="btn btn-solid" href="#/">回到首页</a></p>
+</section>`;
+}
+
+/* ---------- 写作台 ---------- */
+function mgmtRows(){
+  if (!ALL.length){
+    return '<li class="studio-empty">还没有文章。</li>';
+  }
+  return ALL.map((p, i) => {
+    const src = STORED.some(s => s.slug === p.slug) ? '本机发布'
+      : (CUSTOM.some(c => c.slug === p.slug) ? '已烧录' : '内置');
+    return `<li class="mgmt-row">
+  <span class="mgmt-idx">${String(i + 1).padStart(2, '0')}</span>
+  <span class="mgmt-main">
+    <a class="mgmt-title" href="#/article/${encodeURIComponent(p.slug)}">${escHtml(p.title)}</a>
+    <span class="mgmt-sub"><time datetime="${p.date}">${p.date}</time> · ${src}${p.tags.length ? ' · ' + p.tags.map(escHtml).join(' / ') : ''}</span>
+  </span>
+  <span class="mgmt-ops">
+    <a class="mini-act" href="#/article/${encodeURIComponent(p.slug)}">查看</a>
+    <button type="button" class="mini-act" data-del="${escHtml(p.slug)}">删除</button>
+  </span>
+</li>`;
+  }).join('');
+}
+function deletedRows(){
+  if (!DELETED.length) return '';
+  return `<section class="studio-posts" data-rise aria-labelledby="delH">
+  <div class="section-head"><h2 id="delH">已删除</h2><span class="count">${DELETED.length} 篇</span></div>
+  <ul class="studio-list" id="delList">${DELETED.map(d => `<li class="mgmt-row">
+  <span class="mgmt-idx">–</span>
+  <span class="mgmt-main"><span class="mgmt-title is-del">${escHtml(d.title || d.slug)}</span></span>
+  <span class="mgmt-ops"><button type="button" class="mini-act" data-rest="${escHtml(d.slug)}">恢复</button></span>
+</li>`).join('')}</ul>
+</section>`;
+}
+
+function studioView(){
+  return `<section class="studio">
+  <header class="post-head" data-rise>
+    <h1 class="post-title">写作台</h1>
+    <p class="page-sub">在这里写文章、上传 Markdown。「发布到本站」后立即出现在首页并保存在本机浏览器；「下载 index.html」会得到包含全部文章的完整站点文件，可直接替换部署。网址 <code>#/studio</code> 可直达。</p>
+  </header>
+  <div class="studio-panel" data-rise data-glass>
+    <form id="studioForm" novalidate>
+      <div class="frow">
+        <label for="fTitle">标题 *</label>
+        <input id="fTitle" type="text" autocomplete="off" placeholder="例如：用 AI 做了一个错题本">
+      </div>
+      <div class="frow frow-2">
+        <div>
+          <label for="fTags">标签（用顿号或逗号分隔，最多 4 个）</label>
+          <input id="fTags" type="text" autocomplete="off" placeholder="AI、折腾">
+        </div>
+        <div>
+          <label for="fDate">日期</label>
+          <input id="fDate" type="date">
+        </div>
+      </div>
+      <div class="frow">
+        <label for="fExcerpt">摘要（留空则自动截取正文开头）</label>
+        <input id="fExcerpt" type="text" autocomplete="off">
+      </div>
+      <div class="frow">
+        <label for="fBody">正文（支持 Markdown，见下方速查）*</label>
+        <textarea id="fBody" spellcheck="false" placeholder="## 小标题&#10;&#10;正文，空一行分段。"></textarea>
+      </div>
+      <div class="studio-actions">
+        <button type="button" class="btn btn-solid" id="fPublish">发布到本站</button>
+        <button type="button" class="btn btn-glass" data-glass id="fPreview" aria-expanded="false" aria-controls="fPreviewArea">预览</button>
+        <button type="button" class="btn btn-glass" data-glass id="fDownload">下载 index.html</button>
+        <button type="button" class="btn btn-glass" data-glass id="fExport">导出 JSON</button>
+        <label class="btn btn-glass" data-glass>导入 .md / .json<input class="vh" type="file" id="fImport" accept=".md,.markdown,.txt,.json"></label>
+        <button type="button" class="btn btn-glass" data-glass id="fClear">清空草稿</button>
+      </div>
+      <p class="studio-status" role="status" id="fStatus"></p>
+      <div id="fPreviewArea" class="studio-preview" hidden></div>
+    </form>
+    <details class="studio-help">
+      <summary>Markdown 速查</summary>
+      <div class="studio-help-body">
+        <ul>
+          <li><code>## 小标题</code>：小节标题（<code>#</code> 同样按小节处理）</li>
+          <li>空一行分段；一行内直接换行会保留</li>
+          <li><code>**加粗**</code>、<code>&#96;行内代码&#96;</code></li>
+          <li><code>&gt; 引用</code>、<code>- 列表</code>、<code>1. 列表</code>、单独一行 <code>---</code> 是分隔线</li>
+          <li>成对的三个 <code>&#96;</code> 包住代码块</li>
+          <li><code>[文字](网址)</code> 插链接，<code>![说明](图片网址)</code> 插图</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+  <section class="studio-posts" data-rise aria-labelledby="mgmtH">
+    <div class="section-head"><h2 id="mgmtH">文章管理</h2><span class="count" id="mgmtCount">${ALL.length} 篇</span></div>
+    <ul class="studio-list" id="mgmtList">${mgmtRows()}</ul>
+    <p class="studio-empty" style="padding-top:var(--s2)">删除任意文章（内置的也算）都需点两次确认；误删可在「已删除」里恢复。</p>
+  </section>
+  <div id="delZone">${deletedRows()}</div>
+</section>`;
+}
+
+function download(name, text, type){
+  const b = new Blob([text], { type: type || 'text/plain' });
+  const u = URL.createObjectURL(b);
+  const a = document.createElement('a');
+  a.href = u; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+/* 重建完整站点文件：把本机发布的文章与删除记录写进内嵌 JSON */
+function buildExportHTML(){
+  const marker = '<script type="application/json" id="postData">';
+  const end = '<\/script>';
+  const json = JSON.stringify({ posts: STORED, deleted: DELETED }).replace(/<\//g, '<\\/');
+  const i = SOURCE.indexOf(marker);
+  if (i === -1) return SOURCE;
+  const j = SOURCE.indexOf(end, i + marker.length);
+  if (j === -1) return SOURCE;
+  return SOURCE.slice(0, i + marker.length) + json + SOURCE.slice(j);
+}
+
+function bindStudio(){
+  const form = $('#studioForm');
+  if (!form) return;
+  const fT = $('#fTitle'), fTg = $('#fTags'), fD = $('#fDate'),
+        fE = $('#fExcerpt'), fB = $('#fBody');
+  const area = $('#fPreviewArea'), prevBtn = $('#fPreview'), st = $('#fStatus');
+  const setStatus = (msg, err) => { st.textContent = msg; st.classList.toggle('is-error', !!err); };
+  const getForm = () => ({ title:fT.value, tags:fTg.value, date:fD.value, excerpt:fE.value, body:fB.value });
+  const setForm = v => {
+    fT.value = v.title || ''; fTg.value = v.tags || '';
+    fD.value = v.date || todayISO(); fE.value = v.excerpt || ''; fB.value = v.body || '';
+  };
+  const resetForm = () => {
+    setForm({}); clearDraft();
+    area.hidden = true; area.innerHTML = '';
+    prevBtn.textContent = '预览'; prevBtn.setAttribute('aria-expanded','false');
+  };
+  const refreshMgmt = () => {
+    $('#mgmtList').innerHTML = mgmtRows();
+    $('#mgmtCount').textContent = ALL.length + ' 篇';
+    $('#delZone').innerHTML = deletedRows();
+  };
+  const saveDraftNow = () => { try{ localStorage.setItem(DKEY, JSON.stringify(getForm())); }catch(_){} };
+  const clearDraft = () => { try{ localStorage.removeItem(DKEY); }catch(_){} };
+
+  /* 草稿恢复 */
+  let draft = null;
+  try{ draft = JSON.parse(localStorage.getItem(DKEY) || 'null'); }catch(_){ draft = null; }
+  if (draft && (draft.title || draft.body)){
+    setForm(draft);
+    setStatus('已恢复上次没发完的草稿');
+  } else {
+    fD.value = todayISO();
+  }
+  let draftTimer = 0;
+  form.addEventListener('input', () => {
+    clearTimeout(draftTimer); draftTimer = setTimeout(saveDraftNow, 400);
+  });
+
+  /* 预览 */
+  prevBtn.addEventListener('click', () => {
+    if (area.hidden){
+      const t = fT.value.trim() || '（无标题）';
+      area.innerHTML =
+        '<p class="card-meta"><span>' + escHtml(fD.value || todayISO()) + '</span>' +
+        '<span>预览</span></p>' +
+        '<h2 class="studio-preview-title">' + escHtml(t) + '</h2>' +
+        '<div class="prose">' + (md2html(fB.value) || '<p>（正文是空的）</p>') + '</div>';
+      area.hidden = false;
+      prevBtn.textContent = '收起预览';
+      prevBtn.setAttribute('aria-expanded','true');
+    } else {
+      area.hidden = true; area.innerHTML = '';
+      prevBtn.textContent = '预览';
+      prevBtn.setAttribute('aria-expanded','false');
+    }
+  });
+
+  /* 发布 */
+  $('#fPublish').addEventListener('click', () => {
+    const title = fT.value.trim(), body = fB.value.trim();
+    if (!title){ setStatus('还差一个标题', true); fT.focus(); return; }
+    if (!body){ setStatus('正文还没写', true); fB.focus(); return; }
+    const tags = fTg.value.split(/[、,，;；]+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+    const p = {
+      slug: 'post-' + Date.now().toString(36),
+      title: title,
+      date: fD.value || todayISO(),
+      tags: tags,
+      excerpt: fE.value.trim() || autoExcerpt(body),
+      html: md2html(fB.value)
+    };
+    STORED.push(p); saveStore(); rebuild(); resetForm(); refreshMgmt();
+    setStatus('已发布《' + title + '》——首页顶部就是它，并已保存在本机。要发给同学或部署，点「下载 index.html」。');
+  });
+
+  /* 下载包含全部文章的 index.html */
+  $('#fDownload').addEventListener('click', () => {
+    download('index.html', buildExportHTML(), 'text/html;charset=utf-8');
+    setStatus('已开始下载 index.html——里面包含你发布的全部文章，用它替换原来的文件即可。');
+  });
+
+  /* 导出 / 导入 */
+  $('#fExport').addEventListener('click', () => {
+    if (!STORED.length && !DELETED.length){ setStatus('还没有可导出的内容', true); return; }
+    download('jason-blog-articles.json',
+      JSON.stringify({ posts: STORED, deleted: DELETED }, null, 2),
+      'application/json;charset=utf-8');
+    setStatus('已导出 ' + STORED.length + ' 篇文章（含删除记录）的 JSON 备份。');
+  });
+  $('#fImport').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try{
+        if (/\.json$/i.test(f.name)){
+          const arr = JSON.parse(r.result);
+          const posts = Array.isArray(arr) ? arr
+            : (arr && Array.isArray(arr.posts) ? arr.posts : []);
+          const dels = (!Array.isArray(arr) && arr && Array.isArray(arr.deleted)) ? arr.deleted : [];
+          let n = 0, m = 0;
+          posts.forEach(p => {
+            if (p && p.slug && p.title && p.html && !STORED.some(s => s.slug === p.slug)){
+              STORED.push(p); n++;
+            }
+          });
+          dels.forEach(d => {
+            const slug = typeof d === 'string' ? d : d && d.slug;
+            if (slug && !DELETED.some(x => x.slug === slug)){
+              DELETED.push(typeof d === 'string' ? { slug: slug, title: d, date: '' } : d);
+              m++;
+            }
+          });
+          saveStore(); if (m) saveDeleted();
+          rebuild(); refreshMgmt();
+          setStatus('已导入 ' + n + ' 篇文章' + (m ? '、' + m + ' 条删除记录' : '') + '。');
+        } else {
+          const txt = String(r.result);
+          let title = '', body = txt;
+          const m = txt.match(/^#\s+(.+)\r?\n?/);
+          if (m){ title = m[1].trim(); body = txt.slice(m.index + m[0].length); }
+          if (!title) title = f.name.replace(/\.(md|markdown|txt)$/i, '');
+          setForm({ title: title, date: todayISO(), body: body.trim() });
+          saveDraftNow();
+          setStatus('已把「' + title + '」放进编辑器，检查后点「发布到本站」。');
+        }
+      }catch(_){ setStatus('导入失败：需要 .md 文本或之前导出的 .json', true); }
+      e.target.value = '';
+    };
+    r.readAsText(f);
+  });
+
+  /* 清空草稿（两步确认） */
+  const clearBtn = $('#fClear');
+  clearBtn.addEventListener('click', () => {
+    if (clearBtn.dataset.armed !== '1'){
+      clearBtn.dataset.armed = '1';
+      clearBtn.textContent = '再点一次确认';
+      return;
+    }
+    clearBtn.dataset.armed = '';
+    clearBtn.textContent = '清空草稿';
+    resetForm(); refreshMgmt();
+    setStatus('草稿已清空。');
+  });
+
+  /* 删除任意文章（两步确认）：内置 / 烧录 / 本机发布都支持 */
+  $('#mgmtList').addEventListener('click', e => {
+    const btn = e.target.closest && e.target.closest('[data-del]');
+    if (!btn) return;
+    if (btn.dataset.armed !== '1'){
+      btn.dataset.armed = '1';
+      btn.textContent = '确认删除';
+      btn.classList.add('danger');
+      return;
+    }
+    const slug = btn.dataset.del;
+    const p = ALL.find(x => x.slug === slug);
+    /* 注意：不删 STORED 里的数据，只写墓碑——否则「恢复」找不回已发布的文章 */
+    if (!DELETED.some(d => d.slug === slug))
+      DELETED.push({ slug: slug, title: (p && p.title) || slug, date: (p && p.date) || '' });
+    saveDeleted();
+    rebuild(); refreshMgmt();
+    setStatus(p ? '已删除《' + p.title + '》。误删可在下方「已删除」里恢复。' : '已删除。');
+  });
+
+  /* 恢复已删除文章 */
+  $('#delZone').addEventListener('click', e => {
+    const btn = e.target.closest && e.target.closest('[data-rest]');
+    if (!btn) return;
+    const slug = btn.dataset.rest;
+    const d = DELETED.find(x => x.slug === slug);
+    DELETED = DELETED.filter(x => x.slug !== slug);
+    saveDeleted();
+    rebuild(); refreshMgmt();
+    setStatus('已恢复《' + ((d && d.title) || slug) + '》。');
+  });
+}
+
+/* ============================================================
+   路由（hash）：#/ 首页 · #/tags · #/about · #/studio · #/article/<slug>
+   ============================================================ */
+function parseHash(){
+  const h = location.hash;
+  if (h === '' || h === '#') return { path:'', params:new URLSearchParams() };
+  if (h.indexOf('#/') !== 0) return null; /* 脚注等页内锚点，交给浏览器 */
+  const raw = h.slice(2);
+  const qi = raw.indexOf('?');
+  return {
+    path: qi === -1 ? raw : raw.slice(0, qi),
+    params: new URLSearchParams(qi === -1 ? '' : raw.slice(qi + 1))
+  };
+}
+
+function render(){
+  cancelSprings();
+  closeMenu();
+  const r = parseHash();
+  if (r === null) return;
+  let html, title, navKey = '', isStudio = false;
+  if (r.path === ''){ html = homeView(); title = 'Jason 的博客'; navKey = 'home'; }
+  else if (r.path === 'tags'){ html = tagsView(r.params); title = '标签与归档 · Jason 的博客'; navKey = 'tags'; }
+  else if (r.path === 'about'){ html = aboutView(); title = '关于 · Jason 的博客'; navKey = 'about'; }
+  else if (r.path === 'studio'){ html = studioView(); title = '写作台 · Jason 的博客'; navKey = 'studio'; isStudio = true; }
+  else if (r.path.indexOf('article/') === 0){
+    const slug = decodeURIComponent(r.path.slice(8));
+    const p = ALL.find(x => x.slug === slug);
+    if (p){ html = articleView(p); title = p.title + ' · Jason 的博客'; }
+    else { html = notFoundView(); title = '没有找到 · Jason 的博客'; }
+  }
+  else { html = notFoundView(); title = '没有找到 · Jason 的博客'; }
+  main.innerHTML = '<div class="wrap">' + html + '</div>';
+  document.title = title;
+  window.scrollTo(0, 0);
+  setNav(navKey);
+  riseIn(main);
+  bindLiftCards(main);
+  if (isStudio) bindStudio();
+  const h1 = main.querySelector('h1');
+  if (h1){ h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll:true }); }
+}
+
+/* 标签筛选：就地过滤 + 弹簧入场（不触发整页重渲染） */
+function selectTag(t){
+  const rows = main.querySelectorAll('.row');
+  rows.forEach(r => {
+    r.hidden = t !== '' && r.dataset.tags.split('|').indexOf(t) === -1;
+  });
+  main.querySelectorAll('.year-group').forEach(g => {
+    g.hidden = g.querySelectorAll('.row:not([hidden])').length === 0;
+  });
+  main.querySelectorAll('.chip').forEach(c => {
+    const on = c.dataset.tag === t;
+    c.classList.toggle('is-on', on);
+    c.setAttribute('aria-pressed', String(on));
+  });
+  const n = main.querySelectorAll('.row:not([hidden])').length;
+  const st = $('#filterStatus');
+  if (st) st.textContent = t ? '已按标签「' + t + '」筛选，共 ' + n + ' 篇' : '显示全部 ' + ALL.length + ' 篇文章';
+  history.replaceState(null, '', '#/tags' + (t ? '?t=' + encodeURIComponent(t) : ''));
+  filterRise(main.querySelectorAll('.row:not([hidden])'));
+}
+
+/* 事件委托：标签筛选 + 整卡点击进文章 */
+main.addEventListener('click', e => {
+  const chip = e.target.closest && e.target.closest('.chip');
+  if (chip){ selectTag(chip.dataset.tag || ''); return; }
+  const card = e.target.closest && e.target.closest('.post-card');
+  if (card && !e.target.closest('a') && !String(getSelection())){
+    const a = card.querySelector('a[href^="#/article/"]');
+    if (a) location.hash = a.getAttribute('href');
+  }
+});
+
+/* ============================================================
+   启动
+   ============================================================ */
+rebuild();
+applyMotion();
+render();
+window.addEventListener('hashchange', render);
+})();
+</script>
+</body>
+</html>
